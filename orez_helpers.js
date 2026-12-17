@@ -1,5 +1,10 @@
 const orez = require("./orez");
 
+const datedChoiceLabel = (prefix, item) => {
+  const who = item.guest && item.guest.last_name ? item.guest.first_name + " " + item.guest.last_name : prefix + item.id;
+  return item.arrival && item.departure ? `${who} (${new Date(item.arrival).toDateString()} to ${new Date(item.departure).toDateString()})` : who;
+};
+
 const getEntityIdInputByType = async (z, bundle, type, fieldKey, helpText) => {
   var resource = "v2/";
   var itemMap;
@@ -9,10 +14,7 @@ const getEntityIdInputByType = async (z, bundle, type, fieldKey, helpText) => {
     case "booking":
       resource += "bookings?include_guest=true&since_utc=" + orez.AddDays(new Date(), -180).toJSON();
       itemMap = (booking) => {
-        return {
-          value: booking.id,
-          label: `${booking.guest && booking.guest.last_name ? booking.guest.first_name + " " + booking.guest.last_name : "ORB" + booking.id} (${new Date(booking.arrival).toDateString()} to ${new Date(booking.departure).toDateString()})`
-        };
+        return { value: booking.id, label: datedChoiceLabel("ORB", booking) };
       };
       break;
 
@@ -39,16 +41,16 @@ const getEntityIdInputByType = async (z, bundle, type, fieldKey, helpText) => {
       break;
 
     case "quote":
-      resource += "quotes?created_since_utc=" + orez.AddDays(new Date(), -180).toJSON();
+      resource += "quotes?include_guest=true&since_utc=" + orez.AddDays(new Date(), -180).toJSON();
       itemMap = (quote) => {
-        return { value: quote.id, label: quote.name };
+        return { value: quote.id, label: datedChoiceLabel("ORQ", quote) };
       };
       break;
 
     case "inquiry":
-      resource += "inquiries?created_since_utc=" + orez.AddDays(new Date(), -180).toJSON();
+      resource += "inquiries?include_guest=true&since_utc=" + orez.AddDays(new Date(), -180).toJSON();
       itemMap = (inquiry) => {
-        return { value: inquiry.id, label: inquiry.name };
+        return { value: inquiry.id, label: datedChoiceLabel("ORI", inquiry) };
       };
       break;
   }
